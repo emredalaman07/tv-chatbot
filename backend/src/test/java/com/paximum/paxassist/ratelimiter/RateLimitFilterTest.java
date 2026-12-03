@@ -17,7 +17,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import java.io.IOException;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -60,7 +59,7 @@ class RateLimitFilterTest {
         bucket = mock(io.github.bucket4j.distributed.BucketProxy.class);
         probe = mock(ConsumptionProbe.class);
 
-        when(proxyManager.builder().build(anyString(), (java.util.function.Supplier<io.github.bucket4j.BucketConfiguration>) any())).thenReturn(bucket);
+        when(proxyManager.builder().build(anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<io.github.bucket4j.BucketConfiguration>>any())).thenReturn(bucket);
         when(bucket.tryConsumeAndReturnRemaining(1)).thenReturn(probe);
 
         filter = new RateLimitFilter(
@@ -122,7 +121,7 @@ class RateLimitFilterTest {
         when(policyProvider.resolvePolicy("/api/test")).thenReturn(new RateLimitPolicy("/api/**", 10, 10, 60));
         when(keyResolver.resolve(request)).thenReturn("user1");
         
-        when(proxyManager.builder().build(anyString(), (java.util.function.Supplier<io.github.bucket4j.BucketConfiguration>) any())).thenThrow(new RedisException("Redis is down"));
+        when(proxyManager.builder().build(anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<io.github.bucket4j.BucketConfiguration>>any())).thenThrow(new RedisException("Redis is down"));
 
         filter.doFilterInternal(request, response, filterChain);
 
@@ -138,7 +137,7 @@ class RateLimitFilterTest {
         when(policyProvider.resolvePolicy("/api/test")).thenReturn(new RateLimitPolicy("/api/**", 10, 10, 60));
         when(keyResolver.resolve(request)).thenReturn("user1");
         
-        when(proxyManager.builder().build(anyString(), (java.util.function.Supplier<io.github.bucket4j.BucketConfiguration>) any())).thenThrow(new RedisException("Redis is down"));
+        when(proxyManager.builder().build(anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<io.github.bucket4j.BucketConfiguration>>any())).thenThrow(new RedisException("Redis is down"));
 
         filter.doFilterInternal(request, response, filterChain);
 

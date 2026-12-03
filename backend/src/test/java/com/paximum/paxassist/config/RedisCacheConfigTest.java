@@ -43,10 +43,12 @@ class RedisCacheConfigTest {
         Map<String, RedisCacheConfiguration> cacheConfigs = redisCacheManager.getCacheConfigurations();
         
         assertThat(cacheConfigs).containsKey("hotelSearch");
-        assertThat(cacheConfigs.get("hotelSearch").getTtl()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(cacheConfigs.get("hotelSearch").getTtlFunction().getTimeToLive(null, null))
+                .isEqualTo(Duration.ofMinutes(5));
 
         assertThat(cacheConfigs).containsKey("flightSearch");
-        assertThat(cacheConfigs.get("flightSearch").getTtl()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(cacheConfigs.get("flightSearch").getTtlFunction().getTimeToLive(null, null))
+                .isEqualTo(Duration.ofMinutes(5));
     }
 
     /**

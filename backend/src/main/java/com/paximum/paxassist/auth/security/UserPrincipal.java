@@ -1,5 +1,6 @@
 package com.paximum.paxassist.auth.security;
 
+import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 
@@ -15,6 +16,9 @@ import com.paximum.paxassist.auth.domain.User;
  * entity free of framework-specific contracts.
  */
 public class UserPrincipal implements UserDetails {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private final Long id;
     private final String email;

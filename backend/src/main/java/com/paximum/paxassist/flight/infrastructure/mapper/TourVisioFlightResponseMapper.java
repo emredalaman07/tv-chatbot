@@ -258,7 +258,7 @@ public class TourVisioFlightResponseMapper {
                         criteria.getCheckedBaggage(), criteria.getMinCheckedBaggageKg())) {
                     continue;
                 }
-                Pairing pairing = pair(outboundOffer, returnLeg, returnOffer, outboundSegments);
+                Pairing pairing = pair(outboundOffer, returnOffer, outboundSegments);
                 if (pairing != null && (best == null || pairing.total().compareTo(best.total()) < 0)) {
                     best = pairing;
                 }
@@ -291,7 +291,7 @@ public class TourVisioFlightResponseMapper {
      * @param outboundSegments the outbound leg's segments, the fallback source of its baggage lines
      *                         when the offer states none (legacy payloads)
      */
-    private Pairing pair(TourVisioOffer outboundOffer, TourVisioFlightResult returnLeg, TourVisioOffer returnOffer,
+    private Pairing pair(TourVisioOffer outboundOffer, TourVisioOffer returnOffer,
                          List<TourVisioFlightItem> outboundSegments) {
         BigDecimal outboundPrice = priceOf(outboundOffer);
         BigDecimal returnPrice = priceOf(returnOffer);
@@ -320,7 +320,7 @@ public class TourVisioFlightResponseMapper {
                 ? outboundPrice.max(returnPrice)
                 : outboundPrice.add(returnPrice);
         String currency = currencyOf(outboundOffer) != null ? currencyOf(outboundOffer) : currencyOf(returnOffer);
-        return new Pairing(returnLeg, outboundOfferId, returnOfferId, total, currency,
+        return new Pairing(outboundOfferId, returnOfferId, total, currency,
                 baggageLinesOf(outboundOffer, outboundSegments));
     }
 
@@ -436,7 +436,7 @@ public class TourVisioFlightResponseMapper {
         // piece-based line contributes no kg to compare.
         Integer kg = checked.stream()
                 .map(TourVisioBaggageInfo::weightInKg)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .max(Integer::compareTo)
                 .orElse(null);
         return new BaggageAllowance(true, kg);
@@ -519,7 +519,7 @@ public class TourVisioFlightResponseMapper {
     }
 
     /** One outbound-offer/return-offer combination the provider allows, with its trip total. */
-    private record Pairing(TourVisioFlightResult returnLeg, String outboundOfferId, String returnOfferId,
+    private record Pairing(String outboundOfferId, String returnOfferId,
                            BigDecimal total, String currency,
                            List<TourVisioBaggageInfo> outboundBaggage) {
     }

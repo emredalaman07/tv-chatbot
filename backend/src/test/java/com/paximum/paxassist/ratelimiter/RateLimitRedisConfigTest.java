@@ -9,7 +9,7 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import org.mockito.ArgumentMatchers;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -47,7 +47,7 @@ class RateLimitRedisConfigTest {
         StatefulRedisConnection<String, byte[]> connection = mock(StatefulRedisConnection.class);
         
         when(factory.getNativeClient()).thenReturn(redisClient);
-        when(redisClient.connect(any(RedisCodec.class))).thenReturn(connection);
+        when(redisClient.connect(ArgumentMatchers.<RedisCodec<String, byte[]>>any())).thenReturn(connection);
         
         StatefulRedisConnection<String, byte[]> result = config.rateLimitRedisConnection(factory);
         
@@ -61,7 +61,7 @@ class RateLimitRedisConfigTest {
         RedisClient redisClient = mock(RedisClient.class);
         
         when(factory.getNativeClient()).thenReturn(redisClient);
-        when(redisClient.connect(any(RedisCodec.class)))
+        when(redisClient.connect(ArgumentMatchers.<RedisCodec<String, byte[]>>any()))
                 .thenThrow(io.lettuce.core.RedisConnectionException.create("localhost", new RuntimeException("Test error")));
         
         assertThrows(RedisConnectionException.class, 

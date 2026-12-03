@@ -2,7 +2,6 @@ package com.paximum.paxassist.orchestrator.slot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.mock;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.paximum.paxassist.ai.SlotCriteria;
-import com.paximum.paxassist.flight.domain.FlightLocation;
 import com.paximum.paxassist.flight.service.FlightLocationService;
 import com.paximum.paxassist.hotel.HotelSearchService;
 import com.paximum.paxassist.hotel.dto.HotelLocationDto;

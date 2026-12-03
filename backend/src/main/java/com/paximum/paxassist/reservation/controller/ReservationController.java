@@ -28,7 +28,6 @@ import com.paximum.paxassist.reservation.web.dto.CancelRequest;
 import com.paximum.paxassist.reservation.web.dto.ConfirmRequest;
 import com.paximum.paxassist.reservation.web.dto.NeedsConfirmationResponse;
 import com.paximum.paxassist.reservation.web.dto.OutcomeResponse;
-import com.paximum.paxassist.reservation.web.dto.PreviewResponse;
 import com.paximum.paxassist.reservation.web.dto.ReservationSummaryResponse;
 
 import jakarta.validation.Valid;

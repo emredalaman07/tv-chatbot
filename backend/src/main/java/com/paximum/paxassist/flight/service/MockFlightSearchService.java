@@ -48,7 +48,7 @@ public class MockFlightSearchService implements FlightSearchService {
         Instant arrive = depart.plusSeconds(durationHours * 3600L);
         boolean roundTrip = c.getTripType() == TripType.ROUND_TRIP && c.getReturnDate() != null;
         Instant returnDepart = roundTrip ? at(c.getReturnDate(), departHour) : null;
-        Instant returnArrive = roundTrip ? returnDepart.plusSeconds(durationHours * 3600L) : null;
+        Instant returnArrive = returnDepart != null ? returnDepart.plusSeconds(durationHours * 3600L) : null;
         return FlightProduct.builder()
                 .id(id)
                 .airline(airline)

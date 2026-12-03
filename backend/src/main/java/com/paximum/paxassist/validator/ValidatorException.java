@@ -1,11 +1,16 @@
 package com.paximum.paxassist.validator;
 
+import java.io.Serial;
+
 /**
  * Validator-local equivalent of {@code chat.exception.AiClientException} — kept as a separate type
  * (rather than importing the {@code chat} package's version) so the Validator module has zero
  * compile-time dependency on the forbidden {@code chat}/{@code ai} packages.
  */
 public class ValidatorException extends RuntimeException {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public enum Code { UNAVAILABLE, TIMEOUT, RATE_LIMITED, UNKNOWN }
 

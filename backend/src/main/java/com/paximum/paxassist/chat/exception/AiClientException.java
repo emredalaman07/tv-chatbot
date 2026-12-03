@@ -1,6 +1,11 @@
 package com.paximum.paxassist.chat.exception;
 
+import java.io.Serial;
+
 public class AiClientException extends RuntimeException {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public enum Code { UNAVAILABLE, TIMEOUT, RATE_LIMITED, UNKNOWN }
 

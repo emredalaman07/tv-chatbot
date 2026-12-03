@@ -110,8 +110,9 @@ class ChatOrchestrationServiceTest {
         
         when(sessionStore.getOrCreate("session-123", CALLER)).thenReturn(session);
         
-        org.mockito.ArgumentCaptor<java.util.List<com.paximum.paxassist.ai.ChatHistoryEntry>> historyCaptor = 
-                org.mockito.ArgumentCaptor.forClass(java.util.List.class);
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        org.mockito.ArgumentCaptor<java.util.List<com.paximum.paxassist.ai.ChatHistoryEntry>> historyCaptor =
+                (org.mockito.ArgumentCaptor) org.mockito.ArgumentCaptor.forClass(java.util.List.class);
         
         when(intentExtraction.extract(eq("Antalya'da 5 yıldızlı otel arıyorum"), historyCaptor.capture()))
                 .thenReturn(new IntentExtractionResult(IntentType.HOTEL, null)); // Criteria normally here
