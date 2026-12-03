@@ -1,30 +1,28 @@
 # Contributing Guide
 
-## Branch Kurallari
+## Branch Strategy
 
-- prod: main
-- entegrasyon / gelistirme: develop
+- **Production:** `main`
+- **Integration / Development:** `develop`
 
-Feature branchler her zaman `develop`'tan acilir.
+Always branch feature and fix work off `develop` (for example, `feature/backend/hotel-search` or `fix/frontend/chat-ui`).
 
-## Gelistirme Prensipleri
+## Development Principles
 
-- Kucuk parcalar halinde gelistir
-- Her adimdan sonra test et
-- Her mantikli adimda commit at
-- PR aciklamasini net yaz
-- PR oncesi testleri Docker uzerinden gecir
+- Work in small, focused increments.
+- Run the relevant test suites after each change.
+- Make atomic commits with clear commit messages.
+- Write concise pull request descriptions explaining the change and how it was verified.
+- Verify backend and frontend builds/tests pass before opening a pull request.
 
-## PR Kurallari
+## Pull Request Rules
 
-- PR hedefi: feature/fix branch -> develop
-- develop -> main yalnizca release asamasinda
-- Reviewer olarak ekip arkadaslari ve Copilot eklenmeli
-- En az bir onay alinmadan merge edilmemeli
-- `make test-docker` sonucu basarili olmali
+- Target `develop` for `feature/*` and `fix/*` branches (`develop` is merged into `main` only for releases).
+- Request reviews from teammates before merging.
+- Require at least one approval and a green GitHub Actions CI run (`./mvnw -f backend/pom.xml test` and `cd frontend && npm test`) prior to merge.
 
-## Kod Standartlari
+## Coding Standards
 
-- Backend: temiz katman ayrimi, validasyon, hata yonetimi
-- Frontend: component bazli yapi, API katmani ayri
-- Secret bilgileri asla repoya ekleme
+- **Backend:** Maintain strict module boundaries, input validation, and structured error handling.
+- **Frontend:** Keep UI components modular and isolate HTTP calls inside the API client layer.
+- **Security:** Never commit API keys, secrets, or `.env` files to the repository.
