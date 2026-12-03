@@ -1,93 +1,79 @@
-# paxassist
+# PaxAssist
 
-AI destekli otel ve ucus arama/rezervasyon uygulamasi.
+Multi-turn AI hotel and flight search and two-phase booking application built as a modular monolith with Java 21, Spring Boot 3, Spring AI, PostgreSQL, Redis, and React.
 
-Bu repo, SAN TSG staj kapsamindaki gereksinimlere gore Spring Boot + PostgreSQL + React kullanilarak, modular monolith yaklasimi ile hazirlanmis proje iskeletidir.
+## Overview
 
-## Teknoloji Yigini
+PaxAssist converts natural-language travel queries into structured hotel and flight searches integrated with the TourVisio API while keeping booking, passport, and payment inputs strictly outside the LLM context:
 
-- Backend: Java 21, Spring Boot 3, Spring Data JPA, Flyway, PostgreSQL
-- Frontend: React 18, TypeScript, Vite
-- Orkestrasyon: Docker Compose
+- **Conversational Search & Slot Filling (`ai`, `orchestrator`, `guard`, `validator`):** Extracts structured hotel and flight search slots across cities, IATA airports, dates, passenger counts, child ages, and baggage rules, backed by prompt-injection checks and date/location guards.
+- **Hotel & Flight Integration (`hotel`, `flight`):** Queries TourVisio search and location-autocomplete endpoints, pairs outbound/return fares, caches repeated lookups in Redis, and provides `mock`/`demo` profiles for offline runs.
+- **Two-Phase Booking (`reservation`):** Separates price/availability verification (`POST /api/v1/reservations/preview`) from final purchase (`POST /api/v1/reservations`), supporting authenticated users and guest lookup (`PNR + surname`), cancellation workflows, and orphaned-booking recovery.
+- **Security, Rate Limiting & Admin (`auth`, `ratelimiter`, `admin`):** Spring Security JWT authentication with refresh-token rotation, Bucket4j distributed rate limiting over Redis, KVKK/GDPR PII log masking, and role-protected admin endpoints with multi-currency (`EUR`/`USD`/`TRY`) reporting.
 
-## Klasor Yapisi
+## Tech Stack
 
-- `backend/`: Modular monolith backend
-- `frontend/`: React istemci
-- `docs/`: Mimari, surec, AI gelistirme metodolojisi dokumanlari
+- **Backend:** Java 21, Spring Boot 3.5, Spring AI, Spring Security (JWT), Spring Data JPA, Flyway, PostgreSQL 16, Redis 7, Bucket4j, OpenAPI / Swagger UI
+- **Frontend:** React 18, TypeScript, Vite, Redux Toolkit, TanStack Query, Tailwind CSS
+- **Testing & CI:** JUnit 5, Mockito, MockMvc, Testcontainers (PostgreSQL & Redis), Gatling, Vitest, MSW, Docker Compose, GitHub Actions
 
-## Hizli Baslangic
+## Project Structure
 
-1. Ornek ortam dosyasini kullan:
-	- `.env.example` icerigini kontrol et
-	- gerekiyorsa `.env` icinde degerleri guncelle
-2. Konteynerleri calistir:
-	- `docker compose up --build`
-3. Uygulamalar:
-	- Backend: `http://localhost:8080`
-	- Swagger: `http://localhost:8080/swagger-ui/index.html`
-	- Frontend compose'da su an devre disi — lokal calistir (asagida):
-	  `http://localhost:5173`
+```text
+tv-chatbot/
+├── backend/            # Spring Boot modular monolith (Java 21, Maven)
+├── frontend/           # React + TypeScript client (Vite)
+├── docs/               # Architecture, branching, and workflow documentation
+├── postman/            # API collections for manual testing
+├── docker-compose.yml  # PostgreSQL, Redis, Ollama, and backend services
+└── mvnw / mvnw.cmd     # Maven Wrapper
+```
 
-## Testler
+## Getting Started
 
-> Not: `docker-compose.test.yml` henuz repoda yok; Makefile'daki
-> `test-docker` hedefleri o dosya eklenene kadar calismaz. Testleri
-> asagidaki komutlarla calistirin (CI de ayni komutlari kullanir).
+### 1. Run with Docker Compose
 
-- Backend (calisan Postgres + Redis gerekir):
-	- `docker compose up -d postgres redis`
-	- `cd backend && mvn -B test`
-- Frontend (Vitest + React Testing Library + MSW; servis gerekmez):
-	- `cd frontend && npm run test`
+1. Copy `.env.example` to `.env` and fill in the required environment variables (or set `SPRING_PROFILES_ACTIVE=dev,mock-ai` to run without external LLM/TourVisio credentials).
+2. Start the stack:
+   ```bash
+   docker compose up --build
+   ```
+3. Endpoints:
+   - Backend API: `http://localhost:8080`
+   - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 
-## Lokal Gelistirme (Docker'siz)
+### 2. Local Development (Without Full Docker Stack)
 
-### Backend
+#### Backend
+Start PostgreSQL and Redis via Docker, then run the Spring Boot app with the Maven Wrapper:
+```bash
+docker compose up -d postgres redis
+./mvnw -f backend/pom.xml spring-boot:run
+```
 
-1. Bagimliliklar: `docker compose up -d postgres redis`
-	- LLM anahtarlarin (GEMINI_API_KEY / DEEPSEEK_API_KEY) yoksa `.env` icinde
-	  `SPRING_PROFILES_ACTIVE=dev,mock-ai` kullan — sohbet mock'lanir, validator anahtarsiz provider'a sabitlenir.
-2. `backend/` altinda: `mvn spring-boot:run` (Maven wrapper henuz yok)
+#### Frontend
+By default, `.env.example` enables Mock Service Worker (`VITE_ENABLE_MSW=true`) so the UI can run standalone or against `http://localhost:8080`:
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+The dev server runs at `http://localhost:5173` (set `VITE_ENABLE_MSW=false` and `VITE_API_BASE_URL=http://localhost:8080` in `frontend/.env` to connect to the live backend).
 
-### Frontend
+## Running Tests
 
-1. `frontend/` altinda ornek env'i kopyala: `cp .env.example .env`
-	- Varsayilan: `VITE_ENABLE_MSW=true` ve `VITE_API_BASE_URL` bos —
-	  tum istekler MSW (Mock Service Worker) sahte backend'i tarafindan
-	  karsilanir; backend calistirmadan gelistirebilirsin.
-2. `npm install` ve `npm run dev` → `http://localhost:5173`
-3. Gercek backend'e gecis (kod degisikligi gerekmez, kontrat ayni):
-	- `.env` icinde `VITE_ENABLE_MSW=false`
-	- `VITE_API_BASE_URL=http://localhost:8080` (backend calisiyor olmali)
-4. Diger komutlar: `npm run test` (Vitest) · `npm run lint` · `npm run build`
+- **Backend (JUnit 5, Mockito, MockMvc, Testcontainers):**
+  ```bash
+  ./mvnw -f backend/pom.xml test
+  ```
+- **Frontend (Vitest + React Testing Library + MSW):**
+  ```bash
+  cd frontend && npm test
+  ```
 
-## Branch Stratejisi
+## Security Notes
 
-- Uretim: `main`
-- Entegrasyon / gelistirme: `develop`
-
-Feature branch'ler `develop`'tan acilir, `develop`'a PR edilir. Adlandirma ornekleri:
-
-- `feature/frontend/chat-ui`
-- `feature/backend/hotel-search`
-- `feature/backend/ai-intention`
-
-Detayli surec: `docs/development-workflow.md` ve `docs/branching-strategy.md`.
-
-## Guvenlik Notlari
-
-- Secret ve API key degerlerini commit etme.
-- Browser dogrudan TourVisio veya AI provider'a gitmemeli.
-- Tum dis servis cagri mantigi backend'de kalmali.
-
-## Kabul Kriterleri Odagi
-
-Bu iskelet, staj dokumanindaki su basliklari hizli ilerletmek icin hazirlandi:
-
-- Chat niyet analizi + eksik bilgi tamamlama
-- Otel/ucus arama ve filtreleme
-- Rezervasyon akisi (chat disi kontrollu form)
-- Rezervasyon listeleme ve detay
-- Dokumantasyon, test ve demo disiplini
-
+- Never commit API keys, JWT secrets, or provider credentials to version control.
+- All TourVisio and LLM provider calls go through the backend; the browser never calls external providers directly.
+- Sensitive user, passport, and payment fields are excluded from LLM prompts and masked in application logs.
